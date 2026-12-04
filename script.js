@@ -5,6 +5,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 
 let usuarioActual = null;
 let listaArchivosSeleccionados = [];
+let amigoSecretoVisible = false;
 
 function cifrarTexto(texto) {
     return btoa(encodeURIComponent(texto));
@@ -147,8 +148,31 @@ async function ingresarPanel() {
 
     document.getElementById('panel-deseos').value = textoDeseos;
     actualizarVistaPrevia();
-    verificarResultadoPanel();
+    ocultarAmigoSecreto();
     mostrarSeccion('panel');
+}
+
+function ocultarAmigoSecreto() {
+    amigoSecretoVisible = false;
+    const divResultado = document.getElementById('panel-resultado');
+    const btnToggle = document.getElementById('btn-ver-amigo-secreto');
+    if (divResultado) divResultado.style.display = 'none';
+    if (btnToggle) btnToggle.innerText = '👀 Ver amigo secreto';
+}
+
+async function toggleAmigoSecreto() {
+    const divResultado = document.getElementById('panel-resultado');
+    const btnToggle = document.getElementById('btn-ver-amigo-secreto');
+
+    if (amigoSecretoVisible) {
+        ocultarAmigoSecreto();
+        return;
+    }
+
+    await verificarResultadoPanel();
+    divResultado.style.display = 'block';
+    btnToggle.innerText = '🙈 Ocultar amigo secreto';
+    amigoSecretoVisible = true;
 }
 
 function previsualizarFotos(event) {
@@ -278,6 +302,7 @@ async function verificarResultadoPanel() {
 function cerrarSesion() {
     usuarioActual = null;
     listaArchivosSeleccionados = [];
+    ocultarAmigoSecreto();
     document.getElementById('login-nombre').value = '';
     document.getElementById('login-pin').value = '';
     document.getElementById('panel-deseos').value = '';
